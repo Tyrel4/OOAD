@@ -40,15 +40,23 @@ public class BankingApp extends Application {
             String username = usernameField.getText();
             String password = passwordField.getText();
 
-            if (username.isEmpty() || password.isEmpty()) {
-                showMessage("Please enter your username and password.");
+if (username.isEmpty() || password.isEmpty()) {
+
+    showMessage("Please enter your username and password.");
+
+      } else if (!username.equals("admin") || !password.equals("1234")) {
+
+         showMessage("ERROR: Incorrect username or password.");
+
             } else {
-                showMessage("Login details entered.");
-            }
+
+               showMessage("Login successful!");
+
+}
         });
 
         registerButton.setOnAction(event -> {
-            showMessage("Registration screen will be added next.");
+            showMessage("Registration screen will be added next update.");
         });
 
         VBox layout = new VBox(12);
