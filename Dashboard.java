@@ -32,23 +32,28 @@ public class Dashboard {
         Button interest = new Button("CALCULATE INTEREST");
         Button logout = new Button("LOGOUT");
 
-        Label message = new Label();
-
         openAccount.setOnAction(e -> {
-            OpenAccount accountScreen = new OpenAccount(window, username);
-            accountScreen.showOpenAccount();
+            OpenAccount screen =
+                new OpenAccount(window, username);
+            screen.showOpenAccount();
         });
 
         deposit.setOnAction(e -> {
-            message.setText("Deposit screen will be connected next.");
+            new AccountOperation(
+                window, username, "DEPOSIT"
+            ).showScreen();
         });
 
         withdraw.setOnAction(e -> {
-            message.setText("Withdrawal screen will be connected next.");
+            new AccountOperation(
+                window, username, "WITHDRAWAL"
+            ).showScreen();
         });
 
         interest.setOnAction(e -> {
-            message.setText("Interest calculation will be connected next.");
+            new AccountOperation(
+                window, username, "INTEREST"
+            ).showScreen();
         });
 
         logout.setOnAction(e -> {
@@ -62,8 +67,7 @@ public class Dashboard {
             deposit,
             withdraw,
             interest,
-            logout,
-            message
+            logout
         );
 
         layout.setAlignment(Pos.CENTER);
@@ -71,5 +75,6 @@ public class Dashboard {
 
         window.setScene(new Scene(layout, 700, 550));
         window.setTitle("Banking System - Dashboard");
+        window.show();
     }
 }
