@@ -1,5 +1,6 @@
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 class SampleData {
@@ -19,24 +20,52 @@ class SampleData {
             {"Onalenna", "Kelebeng", "Maun", "customer10", "pass123"}
         };
 
-        String sql = "INSERT IGNORE INTO customers " +
-            "(firstname,surname,address,username,password) " +
-            "VALUES(?,?,?,?,?)";
+        String checkSql =
+            "SELECT COUNT(*) FROM dbo.customers WHERE username = ?";
+
+        String insertSql =
+            "INSERT INTO dbo.customers " +
+            "(firstname, surname, address, username, [password]) " +
+            "VALUES (?, ?, ?, ?, ?)";
+
+        int inserted = 0;
 
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement check = con.prepareStatement(checkSql);
+             PreparedStatement insert = con.prepareStatement(insertSql)) {
 
             for (String[] customer : customers) {
-                for (int i = 0; i < customer.length; i++) {
-                    ps.setString(i + 1, customer[i]);
+
+                check.setString(1, customer[3]);
+
+                boolean exists;
+
+                try (ResultSet rs = check.executeQuery()) {
+                    rs.next();
+                    exists = rs.getInt(1) > 0;
                 }
-                ps.executeUpdate();
+
+                if (!exists) {
+
+                    insert.setString(1, customer[0]);
+                    insert.setString(2, customer[1]);
+                    insert.setString(3, customer[2]);
+                    insert.setString(4, customer[3]);
+                    insert.setString(5, customer[4]);
+
+                    insert.executeUpdate();
+                    inserted++;
+                }
             }
 
-            System.out.println("10 sample records processed.");
+            System.out.println(
+                "Sample records successfully inserted: " + inserted
+            );
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+
+            System.out.println("Sample data insertion failed:");
+            e.printStackTrace();
         }
     }
 }
