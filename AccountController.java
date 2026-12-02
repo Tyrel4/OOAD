@@ -153,6 +153,35 @@ public boolean openAccount(String username, BankAccount account) {
         return false;
     }
 }
-    
+     
+    // Deposit through the database
+public BigDecimal depositForCustomer(
+        String username, String accountNumber,
+        BigDecimal amount) throws SQLException {
+
+    return new AccountDAO().processTransaction(
+        username, accountNumber, amount, "DEPOSIT"
+    );
+}
+
+// Withdraw through the database
+public BigDecimal withdrawForCustomer(
+        String username, String accountNumber,
+        BigDecimal amount) throws SQLException {
+
+    return new AccountDAO().processTransaction(
+        username, accountNumber, amount, "WITHDRAWAL"
+    );
+}
+
+// Calculate interest from the database balance
+public BigDecimal calculateInterestForCustomer(
+        String username, String accountNumber)
+        throws SQLException {
+
+    return new AccountDAO().calculateMonthlyInterest(
+        username, accountNumber
+    );
+}
     
 }
