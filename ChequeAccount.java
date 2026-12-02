@@ -1,4 +1,4 @@
-import java.math.*;
+import java.math.BigDecimal;
 
 class ChequeAccount extends BankAccount {
 
@@ -14,24 +14,27 @@ class ChequeAccount extends BankAccount {
         if (employer == null || employer.trim().isEmpty() ||
             employerAddress == null ||
             employerAddress.trim().isEmpty()) {
+
             throw new IllegalArgumentException(
-                "Employment details are required.");
+                "Employment details are required."
+            );
         }
 
         this.employer = employer;
         this.employerAddress = employerAddress;
     }
 
+    public String getEmployer() {
+        return employer;
+    }
+
+    public String getEmployerAddress() {
+        return employerAddress;
+    }
+
     @Override
     public void withdraw(BigDecimal amount) {
-        validateAmount(amount);
-
-        if (balance.compareTo(amount) < 0) {
-            throw new IllegalArgumentException(
-                "Insufficient funds.");
-        }
-
-        balance = balance.subtract(amount);
+        debit(amount);
     }
 
     @Override
