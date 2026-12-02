@@ -1,14 +1,17 @@
 import java.sql.*;
-import java.math.*;
+import java.math.BigDecimal;
 
 class AccountDAO {
 
+    // Create a new account
     public void addAccount(int customerId, BankAccount account)
-                           throws SQLException {
+            throws SQLException {
 
-        String sql = "INSERT INTO accounts " +
-                     "(accountNumber,customerId,balance,branch,accountType) " +
-                     "VALUES(?,?,?,?,?)";
+        String sql =
+            "INSERT INTO dbo.accounts " +
+            "(accountNumber, customerId, balance, branch, " +
+            "accountType, employer, employerAddress) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -19,16 +22,31 @@ class AccountDAO {
             ps.setString(4, account.getBranch());
             ps.setString(5, account.getAccountType());
 
+            if (account instanceof ChequeAccount) {
+
+                ChequeAccount cheque = (ChequeAccount) account;
+
+                ps.setString(6, cheque.getEmployer());
+                ps.setString(7, cheque.getEmployerAddress());
+
+            } else {
+
+                ps.setNull(6, Types.VARCHAR);
+                ps.setNull(7, Types.VARCHAR);
+            }
+
             ps.executeUpdate();
         }
     }
 
+    // Update account balance
     public void updateBalance(String accountNumber,
                               BigDecimal balance)
-                              throws SQLException {
+            throws SQLException {
 
-        String sql = "UPDATE accounts SET balance=? " +
-                     "WHERE accountNumber=?";
+        String sql =
+            "UPDATE dbo.accounts SET balance = ? " +
+            "WHERE accountNumber = ?";
 
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -36,14 +54,20 @@ class AccountDAO {
             ps.setBigDecimal(1, balance);
             ps.setString(2, accountNumber);
 
-            ps.executeUpdate();
+            int rows = ps.executeUpdate();
+
+            if (rows != 1) {
+                throw new SQLException("Account not found.");
+            }
         }
     }
 
+    // Delete an account
     public void deleteAccount(String accountNumber)
-                              throws SQLException {
+            throws SQLException {
 
-        String sql = "DELETE FROM accounts WHERE accountNumber=?";
+        String sql =
+            "DELETE FROM dbo.accounts WHERE accountNumber = ?";
 
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
