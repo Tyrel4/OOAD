@@ -1,3 +1,5 @@
+import java.math.BigDecimal;
+
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -21,7 +23,9 @@ public class OpenAccount {
     public void showOpenAccount() {
 
         Label title = new Label("OPEN BANK ACCOUNT");
-        title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        title.setStyle(
+            "-fx-font-size: 24px; -fx-font-weight: bold;"
+        );
 
         Label typeLabel = new Label("Select Account Type:");
 
@@ -36,17 +40,28 @@ public class OpenAccount {
         accountType.setValue("Savings Account");
 
         Label numberLabel = new Label("Account Number:");
+
         TextField accountNumber = new TextField();
         accountNumber.setPromptText("Enter account number");
 
+        Label branchLabel = new Label("Branch:");
+
+        TextField branch = new TextField();
+        branch.setText("Gaborone");
+
         Label depositLabel = new Label("Initial Deposit:");
+
         TextField initialDeposit = new TextField();
         initialDeposit.setPromptText("Enter amount in BWP");
 
-        Label companyLabel = new Label("Company Name (Cheque Account):");
+        Label companyLabel =
+            new Label("Company Name (Cheque Account):");
+
         TextField companyName = new TextField();
 
-        Label addressLabel = new Label("Company Address:");
+        Label addressLabel =
+            new Label("Company Address:");
+
         TextField companyAddress = new TextField();
 
         Label message = new Label();
@@ -59,43 +74,108 @@ public class OpenAccount {
             try {
 
                 String type = accountType.getValue();
-                String number = accountNumber.getText();
-                double amount = Double.parseDouble(initialDeposit.getText());
+                String number = accountNumber.getText().trim();
+                String branchName = branch.getText().trim();
 
-                if (number.isEmpty() || amount <= 0) {
-                    message.setText("Enter valid account details.");
-                    return;
-                }
-
-                if (type.equals("Investment Account") && amount < 500) {
-                    message.setText(
-                        "Investment account requires at least BWP 500."
-                    );
-                    return;
-                }
-
-                if (type.equals("Cheque Account")
-                        && (companyName.getText().isEmpty()
-                        || companyAddress.getText().isEmpty())) {
+                if (type == null ||
+                    number.isEmpty() ||
+                    branchName.isEmpty() ||
+                    initialDeposit.getText().trim().isEmpty()) {
 
                     message.setText(
-                        "Enter company name and company address."
+                        "Please complete all required fields."
                     );
+
                     return;
                 }
 
-                message.setText(
-                    type + " details accepted for " + username
-                );
+                BigDecimal amount =
+                    new BigDecimal(initialDeposit.getText().trim());
+
+                if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+
+                    message.setText(
+                        "Deposit must be greater than zero."
+                    );
+
+                    return;
+                }
+
+                BankAccount account;
+
+                if (type.equals("Savings Account")) {
+
+                    account = new SavingsAccount(
+                        number,
+                        amount,
+                        branchName
+                    );
+
+                } else if (type.equals("Investment Account")) {
+
+                    account = new InvestmentAccount(
+                        number,
+                        amount,
+                        branchName
+                    );
+
+                } else {
+
+                    String employer = companyName.getText().trim();
+                    String employerAddress =
+                        companyAddress.getText().trim();
+
+                    account = new ChequeAccount(
+                        number,
+                        amount,
+                        branchName,
+                        employer,
+                        employerAddress
+                    );
+                }
+
+                AccountController controller =
+                    new AccountController();
+
+                boolean success =
+                    controller.openAccount(username, account);
+
+                if (success) {
+
+                    message.setText(
+                        "SUCCESS: " + type +
+                        " created and saved to database."
+                    );
+
+                    accountNumber.clear();
+                    initialDeposit.clear();
+                    companyName.clear();
+                    companyAddress.clear();
+
+                } else {
+
+                    message.setText(
+                        "ERROR: Account could not be created."
+                    );
+                }
 
             } catch (NumberFormatException ex) {
 
-                message.setText("Enter a valid deposit amount.");
+                message.setText(
+                    "Enter a valid deposit amount."
+                );
+
+            } catch (IllegalArgumentException ex) {
+
+                message.setText(ex.getMessage());
             }
         });
 
         back.setOnAction(e -> {
-            Dashboard dashboard = new Dashboard(window, username);
+
+            Dashboard dashboard =
+                new Dashboard(window, username);
+
             dashboard.showDashboard();
         });
 
@@ -105,6 +185,8 @@ public class OpenAccount {
             accountType,
             numberLabel,
             accountNumber,
+            branchLabel,
+            branch,
             depositLabel,
             initialDeposit,
             companyLabel,
@@ -119,7 +201,8 @@ public class OpenAccount {
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(25));
 
-        window.setScene(new Scene(layout, 600, 650));
+        window.setScene(new Scene(layout, 600, 700));
         window.setTitle("Banking System - Open Account");
+        window.show();
     }
 }
