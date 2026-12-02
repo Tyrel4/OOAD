@@ -20,49 +20,78 @@ public class Login {
 
         Label title = new Label("BANKING SYSTEM");
         title.setStyle(
-            "-fx-font-size: 28px; -fx-font-weight: bold;"
+            "-fx-font-size: 26px; -fx-font-weight: bold;"
         );
 
         Label usernameLabel = new Label("Username:");
-        TextField username = new TextField();
+
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Enter username");
 
         Label passwordLabel = new Label("Password:");
-        PasswordField password = new PasswordField();
+
+        PasswordField passwordField = new PasswordField();
+        passwordField.setPromptText("Enter password");
+
+        Button loginButton = new Button("LOGIN");
+        Button registerButton = new Button("REGISTER");
 
         Label message = new Label();
 
-        Button login = new Button("LOGIN");
-        Button register = new Button("REGISTER");
+        // LOGIN BUTTON
+        loginButton.setOnAction(e -> {
 
-        login.setOnAction(e -> {
-            String user = username.getText();
-            String pass = password.getText();
+            String username = usernameField.getText().trim();
+            String password = passwordField.getText();
 
-            if (user.isEmpty() || pass.isEmpty()) {
-                message.setText("Enter your login details.");
+            if (username.isEmpty() || password.isEmpty()) {
+
+                message.setText(
+                    "Please enter your username and password."
+                );
+
             } else {
-                LoginController controller = new LoginController();
 
-                if (controller.login(user, pass)) {
-                    message.setText("Login successful.");
+                LoginController controller =
+                    new LoginController();
+
+                boolean success =
+                    controller.login(username, password);
+
+                if (success) {
+
+                    // Open Dashboard after successful login
+                    Dashboard dashboard =
+                        new Dashboard(window, username);
+
+                    dashboard.showDashboard();
+
                 } else {
-                    message.setText("Invalid username or password.");
+
+                    message.setText(
+                        "ERROR: Incorrect username or password."
+                    );
                 }
             }
         });
 
-        register.setOnAction(e -> {
-            message.setText("Registration screen is not connected yet.");
+        // REGISTRATION BUTTON
+        registerButton.setOnAction(e -> {
+
+            Registration registration =
+                new Registration(window);
+
+            registration.showRegistration();
         });
 
         VBox layout = new VBox(15,
             title,
             usernameLabel,
-            username,
+            usernameField,
             passwordLabel,
-            password,
-            login,
-            register,
+            passwordField,
+            loginButton,
+            registerButton,
             message
         );
 
@@ -71,5 +100,6 @@ public class Login {
 
         window.setScene(new Scene(layout, 600, 450));
         window.setTitle("Banking System - Login");
+        window.show();
     }
 }
