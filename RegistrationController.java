@@ -6,9 +6,10 @@ class RegistrationController {
                             String address, String username,
                             String password) {
 
-        String sql = "INSERT INTO customers " +
-                     "(firstname,surname,address,username,password) " +
-                     "VALUES(?,?,?,?,?)";
+        String sql =
+            "INSERT INTO dbo.customers " +
+            "(firstname, surname, address, username, [password]) " +
+            "VALUES (?, ?, ?, ?, ?)";
 
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -22,7 +23,7 @@ class RegistrationController {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Registration error: " + e.getMessage());
             return false;
         }
     }
