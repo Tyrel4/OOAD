@@ -50,4 +50,10 @@ abstract class BankAccount {
 
     balance = balance.subtract(amount);
 }
+
+// Restore the previous balance if saving to the database fails.
+void restoreBalance(BigDecimal previousBalance) {
+    this.balance = previousBalance;
+}
+
 }
