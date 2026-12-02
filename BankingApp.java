@@ -54,10 +54,11 @@ if (username.isEmpty() || password.isEmpty()) {
 
 }
         });
-
-        registerButton.setOnAction(event -> {
-            showMessage("Registration screen will be added next update.");
-        });
+                
+            registerButton.setOnAction(e -> {
+              Registration registration = new Registration(window);
+                registration.showRegistration();
+               });
 
         VBox layout = new VBox(12);
 
